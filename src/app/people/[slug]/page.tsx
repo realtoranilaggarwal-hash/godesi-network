@@ -8,7 +8,7 @@ import { externalUrl } from "@/lib/externalUrl";
 import { fetchFeed, isElite } from "@/lib/feed";
 import { jsonLd } from "@/lib/jsonLd";
 import { eliteSiteForHost } from "@/lib/sites";
-import { videoEmbedUrl } from "@/lib/video";
+import { playlistEmbedUrl, videoEmbedUrl } from "@/lib/video";
 
 export const revalidate = 600;
 
@@ -48,7 +48,7 @@ export default async function PersonPage({
   const video = externalUrl(person.videoUrl);
   const videoEmbed = videoEmbedUrl(person.videoUrl);
   const playlist = externalUrl(person.playlistUrl);
-  const playlistEmbed = videoEmbedUrl(person.playlistUrl);
+  const playlistEmbed = playlistEmbedUrl(person.playlistUrl);
   const socials = person.socialLinks
     .map((link) => externalUrl(link))
     .filter((link): link is string => Boolean(link));
