@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 function initialsFor(name: string) {
   const parts = name
@@ -22,6 +22,19 @@ export function ElitePhoto({
   className?: string;
 }) {
   const [failed, setFailed] = useState(!src);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    if (!src) {
+      setFailed(true);
+      return;
+    }
+    setFailed(false);
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth === 0) {
+      setFailed(true);
+    }
+  }, [src]);
 
   if (!src || failed) {
     return (
@@ -43,6 +56,7 @@ export function ElitePhoto({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      ref={imgRef}
       src={src}
       alt={name}
       loading="lazy"
