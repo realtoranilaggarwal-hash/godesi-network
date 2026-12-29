@@ -47,6 +47,8 @@ export default async function PersonPage({
   const website = externalUrl(person.websiteUrl);
   const video = externalUrl(person.videoUrl);
   const videoEmbed = videoEmbedUrl(person.videoUrl);
+  const playlist = externalUrl(person.playlistUrl);
+  const playlistEmbed = videoEmbedUrl(person.playlistUrl);
   const socials = person.socialLinks
     .map((link) => externalUrl(link))
     .filter((link): link is string => Boolean(link));
@@ -183,6 +185,35 @@ export default async function PersonPage({
             <iframe
               src={videoEmbed}
               title={`${person.fullName} video`}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="h-full w-full"
+            />
+          </div>
+        </section>
+      ) : null}
+
+      {playlistEmbed ? (
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-black text-slate-900">
+              🎬 Videos &amp; Interviews
+            </h2>
+            {playlist ? (
+              <a
+                href={playlist}
+                target="_blank"
+                rel="noopener nofollow"
+                className={`text-xs font-bold ${site.accent} hover:underline`}
+              >
+                Open playlist ↗
+              </a>
+            ) : null}
+          </div>
+          <div className="aspect-video overflow-hidden rounded-2xl border border-slate-200 bg-slate-950">
+            <iframe
+              src={playlistEmbed}
+              title={`${person.fullName} videos and interviews`}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
               className="h-full w-full"

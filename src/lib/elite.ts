@@ -21,6 +21,7 @@ export type EliteProfile = {
   photoUrl: string | null;
   photoCredit: string | null;
   videoUrl: string | null;
+  playlistUrl?: string | null;
   badge: string;
   awards: string[];
   awardTitle: string | null;
