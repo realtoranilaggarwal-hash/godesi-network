@@ -127,6 +127,31 @@ export default async function PersonPage({
               {person.awardYear ? ` (${person.awardYear})` : ""}
             </p>
           ) : null}
+          {person.availableForEvents ? (
+            <p className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">
+              🎤 Available for speaking &amp; performances
+            </p>
+          ) : null}
+          {person.talents?.length ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                Talent:
+              </span>
+              {person.talents.map((talent) => (
+                <span
+                  key={talent}
+                  className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-800"
+                >
+                  {talent}
+                </span>
+              ))}
+            </div>
+          ) : null}
+          {person.availableForEvents && person.talentNote ? (
+            <p className="rounded-xl bg-emerald-50/70 px-3 py-2 text-xs leading-relaxed text-emerald-950">
+              {person.talentNote}
+            </p>
+          ) : null}
           <p className="whitespace-pre-line text-slate-700">{person.shortBio}</p>
           <div className="flex flex-wrap gap-2 text-sm font-semibold">
             {website ? (

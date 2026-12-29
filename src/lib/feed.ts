@@ -77,6 +77,10 @@ export type EliteItem = {
   /** Photographer and licence, which must be shown wherever the photo is. */
   imageCredit: string | null;
   badge: string;
+  talents?: string[];
+  availableForEvents?: boolean;
+  talentNote?: string | null;
+  playlistUrl?: string | null;
   claimed: boolean;
   sourceUrl: string | null;
   sourceName: string | null;
