@@ -9,13 +9,15 @@ import {
   typePath,
 } from "@/lib/events";
 import { WhyGodesi } from "@/components/WhyGodesi";
-import { FeedSection } from "@/components/FeedSection";
+import { FeedSection, sectionAnchor } from "@/components/FeedSection";
 import { SiteSearch } from "@/components/SiteSearch";
 import { GapodiHome } from "@/components/gapodi/GapodiHome";
 import { RealEstateHome } from "@/components/realestate/RealEstateHome";
 import { GuideHome } from "@/components/guide/GuideHome";
 import { Eve0Home } from "@/components/Eve0Home";
+import { WHOS_WHO_PLAYLIST, WHOS_WHO_YOUTUBE } from "@/lib/elite";
 import { DJ_SIGNUP, godesiUrl, siteForHost } from "@/lib/sites";
+import { youtubePlaylistEmbedUrl } from "@/lib/video";
 
 export const revalidate = 600;
 
@@ -142,6 +144,29 @@ export default async function HomePage({
           />
         ) : null}
       </section>
+
+      {site.kind === "elite" ? (
+        <nav
+          aria-label="Browse by category"
+          className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible"
+        >
+          {site.sections.map((section) => (
+            <a
+              key={section.heading}
+              href={`#${sectionAnchor(section.heading)}`}
+              className="shrink-0 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition hover:border-amber-400 hover:bg-amber-50 hover:text-amber-900"
+            >
+              {section.heading}
+            </a>
+          ))}
+          <a
+            href="#watch-desi-whos-who"
+            className="shrink-0 rounded-full bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-slate-800"
+          >
+            ▶ Watch on YouTube
+          </a>
+        </nav>
+      ) : null}
 
       {site.key === "djswiki" ? (
         <section className="rounded-3xl border-2 border-fuchsia-300 bg-white p-6">
@@ -272,6 +297,65 @@ export default async function HomePage({
           {index === 0 ? <AdSlot accent={site.accent} /> : null}
         </div>
       ))}
+
+      {site.kind === "elite" ? (() => {
+        const playlistEmbed = youtubePlaylistEmbedUrl(WHOS_WHO_PLAYLIST);
+        return (
+          <section
+            id="watch-desi-whos-who"
+            className="scroll-mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+          >
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <p className="text-xs font-black uppercase tracking-wider text-amber-700">
+                  YouTube · @desiwhoswho
+                </p>
+                <h2 className="mt-0.5 text-2xl font-black text-slate-900">
+                  Watch on Desi Who&apos;s Who
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Interviews, stories and spotlights with South Asian founders,
+                  professionals and community leaders.
+                </p>
+              </div>
+              <a
+                href={WHOS_WHO_YOUTUBE}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
+              >
+                Open YouTube channel →
+              </a>
+            </div>
+            {playlistEmbed ? (
+              <div className="mt-4 aspect-video overflow-hidden rounded-2xl border border-slate-200 bg-slate-950">
+                <iframe
+                  src={playlistEmbed}
+                  title="Watch on Desi Who's Who"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="h-full w-full"
+                />
+              </div>
+            ) : (
+              <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+                <p className="text-sm font-semibold text-amber-950">
+                  Watch interviews and highlights on the official Desi Who&apos;s
+                  Who YouTube channel.
+                </p>
+                <a
+                  href={WHOS_WHO_YOUTUBE}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-block rounded-xl bg-amber-600 px-4 py-2 text-sm font-bold text-white hover:bg-amber-700"
+                >
+                  ▶ Visit youtube.com/@desiwhoswho
+                </a>
+              </div>
+            )}
+          </section>
+        );
+      })() : null}
 
       <section className="rounded-3xl border border-slate-200 bg-white p-6">
         <h2 className="text-xl font-black">Powered by Godesi</h2>
