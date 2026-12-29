@@ -1,5 +1,9 @@
 import { godesiUrl } from "./sites";
 
+export const WHOS_WHO_YOUTUBE = "https://youtube.com/@desiwhoswho";
+/** Uploads playlist for @desiwhoswho (channel UCPUN1-pPVbge3DiZEAtwWkw). */
+export const WHOS_WHO_PLAYLIST = "UUPUN1-pPVbge3DiZEAtwWkw";
+
 /** A published GoDesi Elite profile, from Godesi's /api/elite/[slug]. */
 export type EliteProfile = {
   slug: string;
@@ -17,6 +21,10 @@ export type EliteProfile = {
   photoUrl: string | null;
   photoCredit: string | null;
   videoUrl: string | null;
+  playlistUrl?: string | null;
+  talents?: string[];
+  availableForEvents?: boolean;
+  talentNote?: string | null;
   badge: string;
   awards: string[];
   awardTitle: string | null;

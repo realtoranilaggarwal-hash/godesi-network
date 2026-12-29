@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { FeedCard, picture } from "@/components/FeedCard";
+import { ElitePhoto } from "@/components/ElitePhoto";
 import { fetchEliteProfile } from "@/lib/elite";
 import { externalUrl } from "@/lib/externalUrl";
 import { fetchFeed, isElite } from "@/lib/feed";
 import { jsonLd } from "@/lib/jsonLd";
 import { eliteSiteForHost } from "@/lib/sites";
+import { playlistEmbedUrl, videoEmbedUrl } from "@/lib/video";
 
 export const revalidate = 600;
 
@@ -44,6 +46,9 @@ export default async function PersonPage({
   const photo = picture(person.photoUrl);
   const website = externalUrl(person.websiteUrl);
   const video = externalUrl(person.videoUrl);
+  const videoEmbed = videoEmbedUrl(person.videoUrl);
+  const playlist = externalUrl(person.playlistUrl);
+  const playlistEmbed = playlistEmbedUrl(person.playlistUrl);
   const socials = person.socialLinks
     .map((link) => externalUrl(link))
     .filter((link): link is string => Boolean(link));
@@ -90,21 +95,20 @@ export default async function PersonPage({
       </nav>
 
       <section className="flex flex-col gap-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row">
-        {photo ? (
-          <figure className="shrink-0 sm:w-56">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+        <figure className="shrink-0 sm:w-56">
+          <div className="aspect-[4/5] w-full overflow-hidden rounded-2xl bg-slate-100">
+            <ElitePhoto
               src={photo}
-              alt={person.fullName}
-              className="max-h-72 w-full rounded-2xl bg-slate-100 object-contain"
+              name={person.fullName}
+              className="h-full w-full object-cover object-top"
             />
-            {person.photoCredit ? (
-              <figcaption className="mt-1 text-[10px] leading-tight text-slate-400">
-                {person.photoCredit}
-              </figcaption>
-            ) : null}
-          </figure>
-        ) : null}
+          </div>
+          {person.photoCredit ? (
+            <figcaption className="mt-1 text-[10px] leading-tight text-slate-400">
+              {person.photoCredit}
+            </figcaption>
+          ) : null}
+        </figure>
         <div className="min-w-0 flex-1 space-y-3">
           <div>
             <h1 className="text-3xl font-black">{person.fullName}</h1>
@@ -123,6 +127,31 @@ export default async function PersonPage({
               {person.awardYear ? ` (${person.awardYear})` : ""}
             </p>
           ) : null}
+          {person.availableForEvents ? (
+            <p className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">
+              🎤 Available for speaking &amp; performances
+            </p>
+          ) : null}
+          {person.talents?.length ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                Talent:
+              </span>
+              {person.talents.map((talent) => (
+                <span
+                  key={talent}
+                  className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-800"
+                >
+                  {talent}
+                </span>
+              ))}
+            </div>
+          ) : null}
+          {person.availableForEvents && person.talentNote ? (
+            <p className="rounded-xl bg-emerald-50/70 px-3 py-2 text-xs leading-relaxed text-emerald-950">
+              {person.talentNote}
+            </p>
+          ) : null}
           <p className="whitespace-pre-line text-slate-700">{person.shortBio}</p>
           <div className="flex flex-wrap gap-2 text-sm font-semibold">
             {website ? (
@@ -135,7 +164,7 @@ export default async function PersonPage({
                 🌐 Website
               </a>
             ) : null}
-            {video ? (
+            {!videoEmbed && video ? (
               <a
                 href={video}
                 target="_blank"
@@ -159,6 +188,64 @@ export default async function PersonPage({
           </div>
         </div>
       </section>
+
+      {videoEmbed ? (
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-black text-slate-900">
+              🎥 Interview &amp; Video
+            </h2>
+            {video ? (
+              <a
+                href={video}
+                target="_blank"
+                rel="noopener nofollow"
+                className={`text-xs font-bold ${site.accent} hover:underline`}
+              >
+                Open video ↗
+              </a>
+            ) : null}
+          </div>
+          <div className="aspect-video overflow-hidden rounded-2xl border border-slate-200 bg-slate-950">
+            <iframe
+              src={videoEmbed}
+              title={`${person.fullName} video`}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="h-full w-full"
+            />
+          </div>
+        </section>
+      ) : null}
+
+      {playlistEmbed ? (
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-black text-slate-900">
+              🎬 Videos &amp; Interviews
+            </h2>
+            {playlist ? (
+              <a
+                href={playlist}
+                target="_blank"
+                rel="noopener nofollow"
+                className={`text-xs font-bold ${site.accent} hover:underline`}
+              >
+                Open playlist ↗
+              </a>
+            ) : null}
+          </div>
+          <div className="aspect-video overflow-hidden rounded-2xl border border-slate-200 bg-slate-950">
+            <iframe
+              src={playlistEmbed}
+              title={`${person.fullName} videos and interviews`}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="h-full w-full"
+            />
+          </div>
+        </section>
+      ) : null}
 
       {person.achievements || person.awards.length ? (
         <section className="grid gap-4 sm:grid-cols-2">

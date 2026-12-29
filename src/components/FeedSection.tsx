@@ -2,6 +2,13 @@ import { fetchFeed } from "@/lib/feed";
 import { godesiUrl, type Section, type SiteConfig } from "@/lib/sites";
 import { FeedCard } from "./FeedCard";
 
+export function sectionAnchor(heading: string) {
+  return heading
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 export async function FeedSection({
   site,
   section,
@@ -10,9 +17,13 @@ export async function FeedSection({
   section: Section;
 }) {
   const items = await fetchFeed(section.query);
+  const gridClass =
+    site.kind === "elite"
+      ? "grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
 
   return (
-    <section className="space-y-3">
+    <section id={sectionAnchor(section.heading)} className="scroll-mt-6 space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="text-xl font-black text-slate-900">{section.heading}</h2>
@@ -29,7 +40,7 @@ export async function FeedSection({
       </div>
 
       {items.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={gridClass}>
           {items.map((item) => (
             <FeedCard
               key={"id" in item ? item.id : item.slug}
