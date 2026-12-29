@@ -13,6 +13,7 @@ import { godesiUrl } from "@/lib/sites";
 /** Publishers that refuse hot-linking still render through Godesi's proxy. */
 export function picture(url: string | null) {
   if (!url) return null;
+  if (url.startsWith("/") && !url.startsWith("//")) return godesiUrl(url);
   return url.includes(".public.blob.vercel-storage.com")
     ? url
     : godesiUrl(`/api/img?u=${encodeURIComponent(url)}`);
